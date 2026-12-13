@@ -172,35 +172,35 @@ export default defineConfig({
 										{ label: '07怨憎会苦', link: '/3lh/03-10/07/' },
 										{ label: '08爱别离苦', link: '/3lh/03-10/08/' },
 										{ label: '09求不得苦', link: '/3lh/03-10/09/' },
-										{ label: '10五蕴炽盛苦', link: '/3lh/03-10/10/' },
+										{ label: '10五取蕴苦与不欲临苦', link: '/3lh/03-10/10/' },
 									]
 								},
 								{ label: '11旁生苦', link: '/3lh/11/' },
-								// 饿鬼与地狱
+								// 饿鬼之苦
 								{
-									label: '饿鬼与地狱',
+									label: '饿鬼之苦',
 									collapsed: true,
 									items: [
 										{ label: '目录', link: '/3lh/12-13/' },
-										{ label: '12饿鬼苦', link: '/3lh/12-13/12/' },
-										{ label: '13地狱苦', link: '/3lh/12-13/13/' },
+										{ label: '12隐住饿鬼之苦', link: '/3lh/12-13/12/' },
+										{ label: '13空游饿鬼之苦', link: '/3lh/12-13/13/' },
 									]
 								},
-								// 天人与阿修罗
+								// 地狱之苦
 								{
-									label: '天人与阿修罗',
+									label: '地狱之苦',
 									collapsed: true,
 									items: [
 										{ label: '目录', link: '/3lh/14-17/' },
-										{ label: '14天人苦', link: '/3lh/14-17/14/' },
-										{ label: '15非天苦', link: '/3lh/14-17/15/' },
-										{ label: '16总结轮回痛苦', link: '/3lh/14-17/16/' },
-										{ label: '17思维比喻', link: '/3lh/14-17/17/' },
+										{ label: '14八热地狱之苦', link: '/3lh/14-17/14/' },
+										{ label: '15近边地狱之苦', link: '/3lh/14-17/15/' },
+										{ label: '16八寒地狱之苦', link: '/3lh/14-17/16/' },
+										{ label: '17孤独地狱之苦', link: '/3lh/14-17/17/' },
 									]
 								},
-								{ label: '18总说六道痛苦', link: '/3lh/18/' },
-								{ label: '19变苦', link: '/3lh/19/' },
-								{ label: '20思维六道人数', link: '/3lh/20/' },
+								{ label: '18天人之苦', link: '/3lh/18/' },
+								{ label: '19非天之苦', link: '/3lh/19/' },
+								{ label: '20总体思维轮回痛苦', link: '/3lh/20/' },
 							]
 						},
 
