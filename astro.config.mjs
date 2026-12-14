@@ -42,6 +42,16 @@ export default defineConfig({
 				Search: './src/components/ReadingSearch.astro',
 				PageTitle: './src/components/ReadingTitle.astro',
 			},
+			// Apply layout preferences before the first paint and fragment navigation.
+			head: [{
+				tag: 'script',
+				content: `try {
+					const { dataset } = document.documentElement;
+					const size = localStorage.getItem('reading-size');
+					if (size === 'small' || size === 'large') dataset.size = size;
+					if (localStorage.getItem('reading-paper') === 'white') dataset.paper = 'white';
+				} catch {}`,
+			}],
 			customCss: ['./src/styles/starlight-custom.css'],
 			lastUpdated: true,
 			pagination: true,

@@ -44,11 +44,8 @@ function reflow(change: () => void) {
   updateProgress();
 }
 
-for (const input of reader.querySelectorAll<HTMLInputElement>('input[name=size]')) {
-  if (input.value === read('reading-size')) {
-    input.checked = true;
-    root.dataset.size = input.value;
-  }
+const sizes = reader.querySelectorAll<HTMLInputElement>('input[name=size]');
+for (const input of sizes) {
   input.onchange = () => {
     reflow(() => { root.dataset.size = input.value; });
     save('reading-size', input.value);
@@ -131,3 +128,99 @@ window.addEventListener('scroll', () => {
 window.addEventListener('pagehide', remember);
 new ResizeObserver(updateProgress).observe(document.body);
 updateProgress();
+
+// Keep the two native Starlight theme selectors and system mode in sync.
+const themeSelect = document.querySelector<HTMLSelectElement>('starlight-theme-select select');
+const papers = reader.querySelectorAll<HTMLInputElement>('input[name=paper]');
+function showPaper() {
+  const current = root.dataset.theme === 'dark' ? 'ink' : root.dataset.paper ?? 'paper';
+  for (const input of papers) input.checked = input.value === current;
+}
+for (const input of papers) {
+  input.onchange = () => {
+    if (input.value !== 'ink') {
+      root.dataset.paper = input.value;
+      save('reading-paper', input.value);
+    }
+    // Changing the light paper alone must not turn off Starlight's auto mode.
+    const theme = input.value === 'ink' ? 'dark' : 'light';
+    if (theme !== root.dataset.theme) {
+      if (themeSelect) {
+        themeSelect.value = theme;
+        themeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        root.dataset.theme = theme;
+      }
+    }
+    showPaper();
+  };
+}
+new MutationObserver(showPaper).observe(root, { attributeFilter: ['data-theme'] });
+function syncControls() {
+  for (const input of sizes) input.checked = input.value === (root.dataset.size ?? 'normal');
+  focusMode.checked = root.classList.contains('immersive');
+  showPaper();
+}
+syncControls();
+// Browsers can restore stale form values after navigating through history.
+window.addEventListener('pageshow', () => requestAnimationFrame(syncControls));
+
+if (content) {
+  for (const image of content.querySelectorAll('img')) {
+    if (image.closest('a, button, [role=button]')) continue;
+    const media = image.closest('picture') ?? image;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'image-zoom';
+    const description = image.alt.trim();
+    trigger.setAttribute('aria-label', description ? '放大图片：' + description : '放大图片');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.onclick = () => openImage(image);
+    media.before(trigger);
+    trigger.append(media);
+    if (image.title && !image.closest('figure') && trigger.matches('p > :only-child')) {
+      const caption = document.createElement('span');
+      caption.className = 'image-caption';
+      caption.textContent = image.title;
+      trigger.after(caption);
+    }
+  }
+}
+
+function openImage(image: HTMLImageElement) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'image-viewer';
+  dialog.setAttribute('aria-label', image.alt || '图片预览');
+  // Let the browser select a larger candidate from the original picture or srcset.
+  const media = (image.closest('picture') ?? image).cloneNode(true) as HTMLElement;
+  const preview = media instanceof HTMLImageElement ? media : media.querySelector('img')!;
+  media.removeAttribute('id');
+  preview.removeAttribute('id');
+  preview.removeAttribute('width');
+  preview.removeAttribute('height');
+  preview.loading = 'eager';
+  preview.sizes = '180vw';
+  for (const source of media.querySelectorAll('source')) source.sizes = preview.sizes;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'viewer-close';
+  close.textContent = '关闭';
+  close.onclick = () => dialog.close();
+  dialog.onclick = (event) => {
+    if (event.target === dialog) dialog.close();
+  };
+  const zoom = document.createElement('button');
+  zoom.type = 'button';
+  zoom.className = 'preview-toggle';
+  zoom.setAttribute('aria-label', '进一步放大图片');
+  zoom.setAttribute('aria-pressed', 'false');
+  zoom.onclick = () => {
+    const expanded = dialog.classList.toggle('zoomed');
+    zoom.setAttribute('aria-pressed', String(expanded));
+  };
+  zoom.append(media);
+  dialog.onclose = () => dialog.remove();
+  dialog.append(close, zoom);
+  document.body.append(dialog);
+  dialog.showModal();
+}

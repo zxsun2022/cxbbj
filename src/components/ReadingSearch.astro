@@ -12,6 +12,12 @@ import Search from '@astrojs/starlight/components/Search.astro';
           <label><input type="radio" name="size" value={['small','normal','large'][i]} checked={i === 1} />{label}</label>
         ))}
       </fieldset>
+      <fieldset>
+        <legend>阅读背景</legend>
+        {['宣纸', '素白', '松墨'].map((label, i) => (
+          <label><input type="radio" name="paper" value={['paper','white','ink'][i]} checked={i === 0} />{label}</label>
+        ))}
+      </fieldset>
       <label><input type="checkbox" id="focus-mode" />沉浸阅读</label>
     </div>
   </details>

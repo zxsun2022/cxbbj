@@ -26,7 +26,11 @@ export default function remarkReading() {
     for (const node of tree.children) {
       if (node.type === 'heading') {
         if (node.depth <= referenceLevel) referenceLevel = 0;
-        if (node.children[0]?.value === '参考资料') referenceLevel = node.depth;
+        const [label] = node.children;
+        if (node.children.length === 1 && label.type === 'text'
+            && /^(?:[0-9]+[.．、]\s*)?参考资料$/.test(label.value.trim())) {
+          referenceLevel = node.depth;
+        }
       } else if (referenceLevel && ['list', 'paragraph'].includes(node.type)) {
         node.data ??= {};
         node.data.hProperties = { ...node.data.hProperties, className: ['reference-note'] };
