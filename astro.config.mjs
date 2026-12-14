@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import { fileURLToPath } from 'node:url';
+import remarkReading from './src/markdown/remark-reading.mjs';
 import remarkAutoIndex from './src/markdown/remark-auto-index.mjs';
 import remarkImageToAstro from './src/markdown/remark-image-to-astro.mjs';
 
@@ -27,7 +28,7 @@ export default defineConfig({
 	},
 	markdown: {
 		processor: unified({
-			remarkPlugins: [remarkImageToAstro, remarkAutoIndex],
+			remarkPlugins: [remarkImageToAstro, remarkAutoIndex, remarkReading],
 		}),
 	},
 	integrations: [
@@ -35,12 +36,18 @@ export default defineConfig({
 			title: SITE_TITLE,
 			description: SITE_DESCRIPTION,
 			favicon: '/favicon.svg',
+			locales: { root: { label: '简体中文', lang: 'zh-CN' } },
+			routeMiddleware: './src/reading-route.ts',
+			components: {
+				Search: './src/components/ReadingSearch.astro',
+				PageTitle: './src/components/ReadingTitle.astro',
+			},
 			customCss: ['./src/styles/starlight-custom.css'],
 			lastUpdated: true,
 			pagination: true,
 			tableOfContents: {
-				minHeadingLevel: 1,
-				maxHeadingLevel: 3,
+				minHeadingLevel: 2,
+				maxHeadingLevel: 4,
 			},
 			social: [],
 			sidebar: [

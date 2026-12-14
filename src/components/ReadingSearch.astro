@@ -1,0 +1,22 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+---
+<div class="reading-tools">
+  <Search />
+  <details id="reader">
+    <summary aria-label="阅读设置" title="阅读设置">Aa</summary>
+    <div class="reader-panel">
+      <fieldset>
+        <legend>正文字号</legend>
+        {['小', '标准', '大'].map((label, i) => (
+          <label><input type="radio" name="size" value={['small','normal','large'][i]} checked={i === 1} />{label}</label>
+        ))}
+      </fieldset>
+      <label><input type="checkbox" id="focus-mode" />沉浸阅读</label>
+    </div>
+  </details>
+  <div id="reading-progress" aria-hidden="true"></div>
+</div>
+<script>
+  import '../reading';
+</script>

@@ -1,0 +1,6 @@
+---
+import { courseLabel } from '../labels.mjs';
+const title = courseLabel(Astro.locals.starlightRoute.entry.data.title);
+const duration = title.match(/（[\d.]+h）$/i)?.[0];
+---
+<h1 id="_top">{duration ? title.slice(0, -duration.length) : title}{duration && <small>{duration}</small>}</h1>

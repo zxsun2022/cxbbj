@@ -1,3 +1,4 @@
+import { courseLabel } from '../labels.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -80,7 +81,7 @@ export default function remarkAutoIndex() {
     if (path.basename(filePath) !== 'index.md') return;
 
     const rel = path.relative(DOCS_ROOT, filePath);
-    if (rel.startsWith('..')) return;
+    if (rel === 'index.md' || rel.startsWith('..')) return;
 
     const items = buildIndexItems(path.dirname(filePath));
     if (items.length === 0) return;
@@ -114,7 +115,7 @@ export default function remarkAutoIndex() {
               {
                 type: 'link',
                 url: item.url,
-                children: [{ type: 'text', value: item.title }],
+                children: [{ type: 'text', value: courseLabel(item.title) }],
               },
             ],
           },
