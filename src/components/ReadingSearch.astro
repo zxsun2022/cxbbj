@@ -1,28 +1,271 @@
 ---
 import Search from '@astrojs/starlight/components/Search.astro';
+
+const themes = [
+  ['auto', '自动', '跟随系统'],
+  ['paper', '宣纸', '浅色 · 宣纸'],
+  ['white', '素白', '浅色 · 素白'],
+  ['ink', '松墨', '深色 · 松墨'],
+];
 ---
 <div class="reading-tools">
   <Search />
-  <details id="reader">
-    <summary aria-label="阅读设置" title="阅读设置">Aa</summary>
-    <div class="reader-panel">
+  <div id="reader">
+    <button type="button" id="reader-toggle" aria-label="阅读设置" title="阅读设置" aria-controls="reader-panel" aria-expanded="false">
+      Aa
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      </svg>
+    </button>
+    <div id="reader-panel" inert>
+      <fieldset>
+        <legend>外观</legend>
+        <div class="papers">
+          {themes.map(([value, label, title]) => (
+            <label title={title}>
+              <input type="radio" name="paper" value={value} aria-label={title} />
+              <span aria-hidden="true"></span>{label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <fieldset>
         <legend>正文字号</legend>
-        {['小', '标准', '大'].map((label, i) => (
-          <label><input type="radio" name="size" value={['small','normal','large'][i]} checked={i === 1} />{label}</label>
-        ))}
+        <div class="sizes">
+          {['小', '标准', '大'].map((label, i) => (
+            <label><input type="radio" name="size" value={['small','normal','large'][i]} checked={i === 1} />{label}</label>
+          ))}
+        </div>
       </fieldset>
-      <fieldset>
-        <legend>阅读背景</legend>
-        {['宣纸', '素白', '松墨'].map((label, i) => (
-          <label><input type="radio" name="paper" value={['paper','white','ink'][i]} checked={i === 0} />{label}</label>
-        ))}
-      </fieldset>
-      <label><input type="checkbox" id="focus-mode" />沉浸阅读</label>
+      <label class="focus-row">
+        沉浸阅读
+        <kbd aria-hidden="true">Shift + F</kbd>
+        <input type="checkbox" role="switch" id="focus-mode" aria-keyshortcuts="Shift+F" />
+      </label>
     </div>
-  </details>
+  </div>
   <div id="reading-progress" aria-hidden="true"></div>
 </div>
 <script>
   import '../reading';
 </script>
+<style is:global>
+  /* Starlight still handles system changes and persists the theme. */
+  starlight-theme-select, .header .social-icons:empty { display: none; }
+  .reading-tools {
+    --line: color-mix(in srgb, var(--sl-color-text) 14%, transparent);
+    --wash: color-mix(in srgb, var(--sl-color-text) 6%, transparent);
+    --lift: 0 0 0 1px var(--line), 0 4px 10px #101e1710, 0 16px 44px #101e171a;
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+  }
+  #reader { position: relative; }
+  .reading-tools [data-open-modal], #reader-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    color: var(--sl-color-gray-2);
+    background: transparent;
+    border: 0;
+    border-radius: .75rem;
+    cursor: pointer;
+  }
+  #reader-toggle {
+    padding: 0 .625rem;
+    gap: .35rem;
+    font: 1.2rem Georgia, serif;
+    color: var(--ink-heading);
+  }
+  #reader-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+  @media (min-width: 50rem) {
+    .reading-tools [data-open-modal] {
+      width: clamp(14rem, 26vw, 22rem);
+      padding-inline: .875rem .625rem;
+      background: var(--sl-color-bg);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .reading-tools [data-open-modal] > kbd {
+      background: var(--wash);
+      border-radius: .35rem;
+      font-size: .75rem;
+    }
+  }
+  .reading-tools [data-open-modal]:hover, #reader-toggle:hover,
+  .immersive #reader-toggle, #reader-toggle[aria-expanded=true] {
+    color: var(--ink-emphasis);
+    background: var(--sl-color-accent-low);
+  }
+  #reader-panel, .reading-tools dialog {
+    color: var(--sl-color-text);
+    background: var(--sl-color-bg);
+    border: none;
+    border-radius: 1rem;
+    box-shadow: var(--lift);
+    transform-origin: top center;
+  }
+  #reader-panel {
+    position: absolute;
+    inset: calc(100% + .6rem) 0 auto auto;
+    width: min(18rem, calc(100vw - 5rem));
+    max-height: calc(100dvh - var(--sl-nav-height) - 1rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 1.125rem .625rem;
+    transform-origin: top right;
+    font-size: .875rem;
+  }
+  #reader-panel[inert] {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-5px) scale(.98);
+  }
+  #reader-panel fieldset {
+    min-width: 0;
+    margin: 0 0 .875rem;
+    padding: 0;
+    border: 0;
+  }
+  #reader-panel legend { padding: 0 0 .45rem; font-weight: 500; }
+  #reader-panel label {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+  }
+  #reader-panel input[type=radio] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  #reader-panel label:has(input:focus-visible), .reading-tools button:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+  .papers, .sizes {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    color: var(--sl-color-gray-2);
+  }
+  .papers label {
+    flex-direction: column;
+    gap: .35rem;
+    padding-top: .375rem;
+    border-radius: .5rem;
+    font-size: .8125rem;
+  }
+  .papers span {
+    pointer-events: none;
+    width: 2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px #0002, 0 0 0 1px #fff3;
+    background: linear-gradient(90deg, #f8f6f0 50%, #151a19 50%);
+  }
+  [value=paper] + span { background: #f8f6f0; }
+  [value=white] + span { background: white; }
+  [value=ink] + span { background: #151a19; }
+  .papers :checked + span { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; }
+  .sizes { background: var(--wash); border-radius: .75rem; padding: .25rem; }
+  .sizes label { min-height: 2.375rem; border-radius: .5rem; }
+  .sizes label:last-child { font-size: 1.0625rem; }
+  .sizes label:has(:checked) { background: var(--sl-color-bg); box-shadow: 0 1px 4px #0002; }
+  #reader-panel label:has(:checked) { color: var(--ink-emphasis); font-weight: 600; }
+  #reader-panel .focus-row {
+    border-top: 1px solid var(--line);
+    padding-top: .5rem;
+    min-height: 3.25rem;
+    justify-content: space-between;
+  }
+  .focus-row kbd {
+    margin-inline: auto .75rem;
+    padding-inline: .4rem;
+    border-radius: .35rem;
+    background: var(--wash);
+    color: var(--sl-color-gray-2);
+    font: 400 .75rem/1.75 var(--__sl-font);
+  }
+  @media (hover: none) {
+    .focus-row kbd { display: none; }
+  }
+  #focus-mode {
+    appearance: none;
+    background: var(--sl-color-gray-4);
+    border-radius: 1rem;
+    padding: 3px;
+    width: 38px;
+    margin: 0;
+    cursor: pointer;
+  }
+  #focus-mode::before {
+    content: '';
+    display: block;
+    background: white;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+  }
+  #focus-mode:checked { background: var(--sl-color-text-accent); }
+  #focus-mode:checked::before { transform: translateX(16px); background: var(--sl-color-bg); }
+  .reading-tools dialog {
+    width: min(38rem, 94vw);
+    margin: min(10vh, 5rem) auto auto;
+    height: fit-content;
+    min-height: 0;
+    max-height: 80dvh;
+  }
+  .reading-tools .dialog-frame { padding: .75rem; }
+  #starlight__search {
+    --pagefind-ui-background: var(--sl-color-bg);
+    --pagefind-ui-border-radius: .625rem;
+    --sl-search-cancel-space: 3rem;
+  }
+  #starlight__search .pagefind-ui__search-input {
+    background: var(--wash);
+    font-size: 1rem;
+    caret-color: var(--ink-emphasis);
+  }
+  #starlight__search .pagefind-ui__search-input::placeholder {
+    color: var(--sl-color-gray-2);
+    opacity: 1;
+  }
+  #starlight__search .pagefind-ui__search-input:focus {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: -2px;
+  }
+  #starlight__search mark { background: var(--sl-color-accent-low); color: var(--ink-emphasis); }
+  @media (min-width: 50rem) {
+    #starlight__search { --sl-search-cancel-space: 0px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-tools { --ease: cubic-bezier(.2, 0, 0, 1); }
+    #reader-panel, .reading-tools dialog {
+      transition: opacity 150ms ease-out, transform 180ms var(--ease), visibility 150ms,
+                  display 180ms allow-discrete, overlay 180ms allow-discrete;
+    }
+    .reading-tools dialog:not([open]) { opacity: 0; transform: translateY(-6px); }
+    .reading-tools dialog::backdrop {
+      opacity: 0;
+      transition: opacity 150ms ease-out, display 180ms allow-discrete, overlay 180ms allow-discrete;
+    }
+    .reading-tools dialog[open]::backdrop { opacity: 1; }
+    @starting-style {
+      .reading-tools dialog[open]::backdrop { opacity: 0; }
+      .reading-tools dialog[open] { opacity: 0; transform: translateY(-6px); }
+    }
+    #reader-toggle svg, #focus-mode::before, .papers span { transition: transform 180ms var(--ease); }
+    .reading-tools [data-open-modal], #reader-toggle, #focus-mode, .sizes label {
+      transition: background-color 140ms, color 140ms, scale 140ms var(--ease);
+    }
+    .reading-tools [data-open-modal]:active, #reader-toggle:active, .sizes label:active { scale: .96; }
+    .papers label:hover span { transform: translateY(-1px); }
+  }
+</style>

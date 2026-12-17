@@ -1,5 +1,5 @@
 const root = document.documentElement;
-const reader = document.querySelector<HTMLDetailsElement>('#reader')!;
+const reader = document.querySelector<HTMLDivElement>('#reader')!;
 const progress = document.getElementById('reading-progress')!;
 const focusMode = document.querySelector<HTMLInputElement>('#focus-mode')!;
 const content = document.querySelector<HTMLElement>('.sl-markdown-content');
@@ -12,14 +12,29 @@ function save(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch { /* Storage may be disabled. */ }
 }
 
-document.addEventListener('click', (event) => {
-  if (!reader.contains(event.target as Node)) reader.open = false;
-});
+const toggle = reader.querySelector<HTMLButtonElement>('#reader-toggle')!;
+const panel = reader.querySelector<HTMLElement>('#reader-panel')!;
+function setPanel(open: boolean) {
+  toggle.setAttribute('aria-expanded', String(open));
+  panel.inert = !open;
+}
+toggle.onclick = () => setPanel(panel.inert);
+function dismiss(event: Event) {
+  if (!panel.inert && !reader.contains(event.target as Node)) setPanel(false);
+}
+document.addEventListener('click', dismiss, true);
+document.addEventListener('focusin', dismiss);
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && reader.open) {
-    reader.open = false;
-    reader.querySelector('summary')?.focus();
+  if (event.key === 'Escape' && !panel.inert) {
+    setPanel(false);
+    toggle.focus();
   }
+  if (!event.shiftKey || event.key.toLowerCase() !== 'f' || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.defaultPrevented || event.repeat || event.isComposing || document.querySelector('dialog[open]')) return;
+  if (event.target instanceof HTMLElement &&
+      (event.target.isContentEditable || event.target.closest('input:not(#focus-mode), textarea, select, [role="textbox"]'))) return;
+  event.preventDefault();
+  focusMode.click();
 });
 
 // Search by block position so margins, floating controls and images do not obscure the anchor.
@@ -51,7 +66,12 @@ for (const input of sizes) {
     save('reading-size', input.value);
   };
 }
-focusMode.onchange = () => reflow(() => root.classList.toggle('immersive', focusMode.checked));
+focusMode.onchange = () => {
+  if (focusMode.checked) {
+    document.querySelector<HTMLButtonElement>('starlight-menu-button[aria-expanded="true"] button')?.click();
+  }
+  reflow(() => root.classList.toggle('immersive', focusMode.checked));
+};
 
 // Enhance the built-in TOCs without replacing their links or scroll tracking.
 for (const toc of document.querySelectorAll('starlight-toc, mobile-starlight-toc')) {
@@ -133,24 +153,20 @@ updateProgress();
 const themeSelect = document.querySelector<HTMLSelectElement>('starlight-theme-select select');
 const papers = reader.querySelectorAll<HTMLInputElement>('input[name=paper]');
 function showPaper() {
-  const current = root.dataset.theme === 'dark' ? 'ink' : root.dataset.paper ?? 'paper';
+  const current = themeSelect?.value === 'auto' ? 'auto'
+    : root.dataset.theme === 'dark' ? 'ink' : root.dataset.paper ?? 'paper';
   for (const input of papers) input.checked = input.value === current;
 }
 for (const input of papers) {
   input.onchange = () => {
-    if (input.value !== 'ink') {
+    if (input.value === 'paper' || input.value === 'white') {
       root.dataset.paper = input.value;
       save('reading-paper', input.value);
     }
-    // Changing the light paper alone must not turn off Starlight's auto mode.
-    const theme = input.value === 'ink' ? 'dark' : 'light';
-    if (theme !== root.dataset.theme) {
-      if (themeSelect) {
-        themeSelect.value = theme;
-        themeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      } else {
-        root.dataset.theme = theme;
-      }
+    const theme = input.value === 'auto' ? 'auto' : input.value === 'ink' ? 'dark' : 'light';
+    if (themeSelect) {
+      themeSelect.value = theme;
+      themeSelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
     showPaper();
   };

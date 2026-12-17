@@ -224,9 +224,7 @@
 .invocation strong { font-weight: 400; }
 .reference-note { color: var(--sl-color-gray-2); font-size: 0.94em; }
 
-.reading-tools { display: flex; align-items: center; gap: 0.5rem; }
-#reader { position: relative; }
-#reader summary, #resume {
+#resume {
   cursor: pointer;
   color: var(--sl-color-text-accent);
   background: transparent;
@@ -235,43 +233,7 @@
   padding-inline: 0.65rem;
   line-height: 2.375rem;
 }
-#reader summary {
-  list-style: none;
-  font-family: Georgia, serif;
-  font-size: 1.125rem;
-}
-#reader summary::-webkit-details-marker { display: none; }
-#reader[open] summary, #reader summary:hover, #resume:hover {
-  background: var(--sl-color-accent-low);
-}
-.reader-panel {
-  position: absolute;
-  inset: calc(100% + 0.5rem) 0 auto auto;
-  padding: 1rem;
-  width: min(16rem, 75vw);
-  max-height: calc(100dvh - var(--sl-nav-height) - 1rem);
-  overflow: auto;
-  border: 1px solid var(--sl-color-gray-5);
-  border-radius: 0.75rem;
-  background: var(--sl-color-bg);
-  box-shadow: var(--sl-shadow-md);
-  accent-color: var(--sl-color-text-accent);
-}
-.reader-panel fieldset {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 0.5rem;
-  padding: 0 0 0.5rem;
-  border: 0;
-  border-bottom: 1px solid var(--sl-color-gray-5);
-}
-.reader-panel label {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  cursor: pointer;
-  min-height: 2.5rem;
-}
+#resume:hover { background: var(--sl-color-accent-low); }
 #reading-progress {
   position: fixed;
   inset: 0 0 auto;
@@ -312,10 +274,11 @@ mobile-starlight-toc .branch-toggle { height: 2.25rem; }
 .branch-toggle[aria-expanded=true]::before { transform: rotate(45deg); }
 .branch-toggle[aria-expanded=false] + ul { display: none; }
 
-.immersive :is(nav.sidebar, .right-sidebar-container, mobile-starlight-toc) { display: none; }
-.immersive .main-frame { padding-inline-start: 0; padding-top: var(--sl-nav-height); }
-.immersive .main-pane { width: 100%; --sl-content-margin-inline: auto; }
-.immersive #reader summary { background: var(--sl-color-accent-low); }
+/* Retain the normal column geometry, including the space occupied by the TOC. */
+.immersive :is(nav.sidebar, mobile-starlight-toc) { display: none; }
+.immersive .right-sidebar-container { visibility: hidden; }
+.immersive .main-frame { padding-top: var(--sl-nav-height); }
+
 @media (max-width: 49.99rem) {
   .sl-markdown-content li :is(ul,ol) { padding-inline-start: 1.2em; }
   .reading-down mobile-starlight-toc nav:not(:focus-within, :has(details[open])) {
