@@ -49,4 +49,11 @@ npx wrangler pages deploy dist --project-name <your-project>
 - Starlight 已默认为标题生成 `id` 和锚点链接，便于外部引用。
 - 搜索功能由 Pagefind 自动生成，无需额外配置。
 - 项目中保留大量中文内容，编辑前请确认文件编码为 UTF-8。
-- Cloudflare Pages 上线后，在 astro.config.mjs 的 site 字段写入最终域名，可消除 sitemap 警告并生成正确的绝对链接。
+- 站点地图和 Markdown 索引使用 `astro.config.mjs` 中的 `site` 生成绝对链接。更换域名时请同步更新。
+
+## Markdown 阅读与索引
+
+- 构建会为已发布的课程和参考资料生成静态 Markdown，跳过 `draft: true` 的文档。将网页路径末尾的 `/` 换成 `.md` 即可阅读，例如 `/3lh/03-10/08.md`。首页对应 `/index.md`。
+- `/llms.txt` 按课程和参考书列出所有 Markdown 链接。每个文档页的 HTML 头部通过 `rel="alternate"` 声明 Markdown 版本，通过 `rel="index"` 指向索引。
+- Markdown 保留原文和网页链接，目录页列出子页面。原网页仍返回 HTML，读取 Markdown 时请直接使用 `.md` 地址。
+- 运行 `npm run build` 后，执行 `node scripts/check-markdown.mjs` 校验站点地图、索引、网页声明和示例文章正文。
